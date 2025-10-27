@@ -79,37 +79,7 @@ class SignatureAdapter(Signature):
                         parameters_ex = (param,)
                         break
             else:
-                # We have a positional argument to process
-                try:
-                    param = next(parameters)
-                except StopIteration:
-                    # raise TypeError('too many positional arguments') from None
-                    break
-                else:
-                    if param.kind == Parameter.VAR_KEYWORD:
-                        # Memorize that we have a '**kwargs'-like parameter
-                        kwargs_param = param
-                        break
-
-                    if param.kind == Parameter.KEYWORD_ONLY:
-                        # Looks like we have no parameter for this positional
-                        # argument
-                        # 'too many positional arguments' forgiven
-                        break
-
-                    if param.kind == Parameter.VAR_POSITIONAL:
-                        # We have an '*args'-like argument, let's fill it with
-                        # all positional arguments we have left and move on to
-                        # the next phase
-                        values = [arg_val]
-                        values.extend(arg_vals)
-                        arguments[param.name] = tuple(values)
-                        break
-
-                    if param.name in kwargs and param.kind != Parameter.POSITIONAL_ONLY:
-                        arguments[param.name] = kwargs.pop(param.name)
-                    else:
-                        arguments[param.name] = arg_val
+                pass
 
         # Now, we iterate through the remaining parameters to process
         # keyword arguments
@@ -126,16 +96,6 @@ class SignatureAdapter(Signature):
                 continue
 
             param_name = param.name
-            try:
-                arg_val = kwargs.pop(param_name)
-            except KeyError:
-                # We have no value for this parameter.  It's fine though,
-                # if it has a default value, or it is an '*args'-like
-                # parameter, left alone by the processing of positional
-                # arguments.
-                pass
-            else:
-                arguments[param_name] = arg_val  #
 
         if kwargs:
             if kwargs_param is not None:
@@ -145,4 +105,4 @@ class SignatureAdapter(Signature):
                 # 'ignoring we got an unexpected keyword argument'
                 pass
 
-        return BoundArguments(self, arguments)  # type: ignore [arg-type]
+        return BoundArguments(self, arguments)
